@@ -56,12 +56,17 @@
         document.documentElement.lang = 'fa';
         document.documentElement.dir = 'rtl';
       }
-      // Light or dark, before the first paint: the visitor's choice, else the system's.
+      // Light or dark before the first paint: the system's setting, unless the visitor has
+      // flipped it with the toggle (see src/lib/theme.js). The old 'theme' key is dropped so
+      // earlier visitors start from the system setting again.
       try {
-        var saved = localStorage.getItem('theme');
-        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        localStorage.removeItem('theme');
+        var override = localStorage.getItem('theme-override');
+        var dark = override ? override === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
     </script>
     <div id="root"></div>
     <noscript>

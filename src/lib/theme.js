@@ -1,34 +1,56 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Light (ZharfAI's Stone and Ink) or dark. index.html applies the saved or system choice
-// before the first paint; this hook keeps React and <html data-theme> in step afterwards.
+// The site follows the system's light or dark setting. Clicking the toggle shows the other
+// one; that override is remembered until the visitor clicks back to the system's choice or
+// the system setting itself changes, and then the site follows the system again.
+// index.html applies the same rule before the first paint.
 
-function current() {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+export const OVERRIDE_KEY = 'theme-override';
+const media = () => window.matchMedia('(prefers-color-scheme: dark)');
+const systemTheme = () => (media().matches ? 'dark' : 'light');
+
+function readOverride() {
+  try {
+    const v = localStorage.getItem(OVERRIDE_KEY);
+    return v === 'dark' || v === 'light' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOverride(v) {
+  try {
+    if (v) localStorage.setItem(OVERRIDE_KEY, v);
+    else localStorage.removeItem(OVERRIDE_KEY);
+  } catch {
+    // Private mode: the toggle still works for this page view.
+  }
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState(current);
+  const [theme, setTheme] = useState(() => readOverride() ?? systemTheme());
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111111' : '#F5F5F1');
   }, [theme]);
 
-  // Follow the system setting until the visitor picks one themselves.
+  // A change to the system setting always wins and clears any override.
   useEffect(() => {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const m = media();
     const onChange = (e) => {
-      if (!localStorage.getItem('theme')) setTheme(e.matches ? 'dark' : 'light');
+      writeOverride(null);
+      setTheme(e.matches ? 'dark' : 'light');
     };
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
+    m.addEventListener('change', onChange);
+    return () => m.removeEventListener('change', onChange);
   }, []);
 
   const toggle = useCallback(() => {
     setTheme((t) => {
       const next = t === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('theme', next);
+      // Back to the system's own choice means "follow the system" again.
+      writeOverride(next === systemTheme() ? null : next);
       return next;
     });
   }, []);
