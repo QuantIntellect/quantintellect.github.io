@@ -1,0 +1,552 @@
+/* Depth: start and end screens, level banners and the extra HUD pieces. The stage is always
+   black, so everything here is light on dark whatever the site theme. No backdrop-filter, blur
+   or glow anywhere: blurring over the live WebGL canvas is what made the game stutter. */
+
+.game[data-game='depth'] {
+  --depth-up: #5cc189;
+  --depth-down: #e08a8a;
+  --depth-panel: rgb(17 17 17 / 0.85);
+  --depth-border: rgb(255 255 255 / 0.14);
+}
+
+/* Pause dims the scene. Opacity only, which the compositor handles without repainting. */
+.depth-stage canvas {
+  transition: opacity 0.3s ease-out;
+}
+
+.game[data-paused] .depth-stage canvas {
+  opacity: 0.35;
+}
+
+.game[data-paused] .depth-banner,
+.game[data-paused] .depth-pop,
+.game[data-paused] .depth-drain {
+  animation-play-state: paused;
+}
+
+/* HUD additions */
+.depth-money {
+  font-family: var(--mono);
+}
+
+:root[lang='fa'] .depth-money {
+  font-family: var(--font-fa);
+}
+
+.depth-money[data-sign='up'] {
+  color: var(--depth-up);
+}
+
+.depth-money[data-sign='down'] {
+  color: var(--depth-down);
+}
+
+.depth-stat {
+  white-space: nowrap;
+}
+
+.depth-cap {
+  position: relative;
+}
+
+.depth-combo[data-hot] .game-score {
+  color: #f2c46d;
+}
+
+/* A gain or loss floats under the capital for a moment. */
+.depth-pop {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 7px);
+  white-space: nowrap;
+  font: 500 12px/1 var(--mono);
+  animation: depth-pop 0.9s ease-out forwards;
+}
+
+:root[lang='fa'] .depth-pop {
+  font-family: var(--font-fa);
+}
+
+.depth-pop[data-tone='up'] {
+  color: var(--depth-up);
+}
+
+.depth-pop[data-tone='down'] {
+  color: var(--depth-down);
+}
+
+.depth-pop[data-tone='shield'] {
+  color: #8ab4ff;
+  font-family: var(--sans);
+}
+
+@keyframes depth-pop {
+  0% {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* Power-ups held, each with its colour and what is left of it. */
+[data-power='shield'] {
+  --c: #8ab4ff;
+}
+
+[data-power='magnet'] {
+  --c: #f2c46d;
+}
+
+[data-power='slow'] {
+  --c: #c39bff;
+}
+
+.depth-powers {
+  position: fixed;
+  top: 58px;
+  inset-inline-start: 16px;
+  z-index: 26;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.depth-powers li {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--depth-border);
+  border-radius: 4px;
+  background: var(--depth-panel);
+  color: #e9e9e4;
+  font: 400 12.5px/1 var(--sans);
+  animation: depth-chip 0.25s var(--ease) backwards;
+}
+
+.depth-power-left {
+  color: #a3a39e;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[lang='fa'] .depth-power-left,
+[data-power='shield'] .depth-power-left {
+  font-family: var(--sans);
+}
+
+.depth-drain {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--c);
+  transform-origin: left center;
+  animation: depth-drain var(--dur, 6s) linear forwards;
+}
+
+:root[dir='rtl'] .depth-drain {
+  transform-origin: right center;
+}
+
+@keyframes depth-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes depth-chip {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* The colour key: shield a disc, magnet a ring, slow a square, like their shapes in the scene. */
+.depth-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+[data-power='magnet'] .depth-swatch {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+
+[data-power='slow'] .depth-swatch {
+  border-radius: 1px;
+}
+
+/* Level banner, with a CV milestone under it. */
+.depth-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 16%;
+  z-index: 26;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+  animation: depth-banner 4.6s ease-in-out forwards;
+}
+
+.depth-banner p {
+  margin: 0;
+}
+
+.depth-banner-level {
+  padding: 7px 12px;
+  border: 1px solid var(--depth-border);
+  border-radius: 4px;
+  background: var(--depth-panel);
+  color: #ffffff;
+  font: 500 12.5px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.depth-banner-note {
+  max-width: 34ch;
+  color: #e9e9e4;
+  font: 500 clamp(16px, 2.1vw, 21px) / 1.4 var(--sans);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+:root[lang='fa'] .depth-banner-level {
+  font-family: var(--font-fa);
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+:root[lang='fa'] .depth-banner-note {
+  line-height: 1.7;
+  letter-spacing: normal;
+}
+
+@keyframes depth-banner {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  10%,
+  78% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* Start and end screens */
+.depth-overlay {
+  --hud-text: #a3a39e;
+  --hud-line: rgb(255 255 255 / 0.2);
+
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 56px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: rgb(0 0 0 / 0.4);
+  animation: depth-fade 0.4s ease-out backwards;
+}
+
+.depth-overlay[data-kind='start'] {
+  cursor: pointer;
+}
+
+.depth-panel {
+  width: min(420px, 100%);
+  padding: 26px 24px 22px;
+  border: 1px solid var(--depth-border);
+  border-radius: 4px;
+  background: var(--depth-panel);
+  color: #d9d9d4;
+  font: 400 14px/1.5 var(--sans);
+  text-align: center;
+  cursor: auto;
+  animation: depth-rise 0.45s var(--ease) 0.05s backwards;
+}
+
+.depth-overlay[data-kind='start'] .depth-panel {
+  cursor: pointer;
+}
+
+.depth-panel p {
+  margin: 0;
+}
+
+:root[lang='fa'] .depth-panel {
+  line-height: 1.75;
+}
+
+.depth-title {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font: 500 26px/1.2 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+:root[lang='fa'] .depth-title {
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+.depth-lede {
+  color: #c9c9c4;
+  text-wrap: pretty;
+}
+
+.depth-legend {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 4px;
+  list-style: none;
+  text-align: start;
+  font-size: 13px;
+}
+
+.depth-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.depth-legend-name {
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.depth-legend-note {
+  color: #a3a39e;
+}
+
+.depth-panel .depth-best {
+  margin-top: 16px;
+  color: #a3a39e;
+  font-size: 13px;
+}
+
+.depth-best .depth-money {
+  color: #ffffff;
+}
+
+.depth-cta,
+.depth-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-out,
+    transform 0.1s ease-out;
+}
+
+.depth-cta {
+  min-width: 150px;
+  margin-top: 14px;
+  background: #f2f2ee;
+  color: #111111;
+}
+
+.depth-cta .key {
+  border-color: rgb(0 0 0 / 0.22);
+  color: #555555;
+}
+
+.depth-ghost {
+  border-color: var(--depth-border);
+  background: none;
+  color: #d9d9d4;
+}
+
+@media (hover: hover) {
+  .depth-cta:hover {
+    background: #ffffff;
+  }
+  .depth-ghost:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+}
+
+.depth-cta:active,
+.depth-ghost:active {
+  transform: scale(0.97);
+}
+
+.depth-cta:focus-visible,
+.depth-ghost:focus-visible {
+  outline: 2px solid var(--depth-up);
+  outline-offset: 2px;
+}
+
+.depth-panel .depth-keys {
+  margin-top: 14px;
+  color: #8d8d88;
+  font-size: 12.5px;
+  text-wrap: balance;
+}
+
+/* End screen numbers */
+.depth-panel .depth-final {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+}
+
+.depth-final-label {
+  color: #a3a39e;
+  font-size: 12.5px;
+}
+
+.depth-final-value {
+  color: #ffffff;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.depth-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.depth-stats div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.depth-stats dt {
+  color: #8d8d88;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.depth-stats dd {
+  margin: 0;
+  color: #ffffff;
+  font: 500 14px/1.35 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[lang='fa'] .depth-stats dd {
+  font-family: var(--font-fa);
+}
+
+.depth-new {
+  display: block;
+  color: var(--depth-up);
+  font: 400 12px/1.35 var(--sans);
+}
+
+.depth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.depth-actions .depth-cta {
+  margin-top: 0;
+}
+
+@keyframes depth-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes depth-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .depth-fills {
+    display: none;
+  }
+  .depth-powers {
+    inset-inline-start: 12px;
+  }
+}
+
+@media (max-width: 430px) {
+  .depth-combo-label {
+    display: none;
+  }
+  .depth-panel {
+    padding: 22px 18px 18px;
+  }
+  .depth-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes depth-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-banner,
+  .depth-pop {
+    animation-name: depth-blink;
+  }
+  .depth-panel,
+  .depth-powers li {
+    animation-name: depth-fade;
+  }
+}

@@ -2,16 +2,76 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sina Mirzaei | Founder &amp; CTO of ZharfAI</title>
+    <meta name="description" content="Sina Mirzaei Nokhostin — founder and CTO of ZharfAI, full-stack engineer and quantitative developer. Deputy CEO of OlbrichCo, CEO of Eskan Faraz Delta, founder of CarKhoone." />
+    <meta name="theme-color" content="#F5F5F1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="alternate" hreflang="en" href="https://quantintellect.github.io/" />
+    <link rel="alternate" hreflang="fa" href="https://quantintellect.github.io/fa" />
+    <link rel="alternate" hreflang="x-default" href="https://quantintellect.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sina Mirzaei | Systems Architect & Engineer</title>
-    <meta name="description" content="Personal website of Sina Mirzaei - Systems Architect, Electrical Engineer, and Creator of innovative solutions." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="me" href="https://github.com/QuantIntellect" />
+    <link rel="me" href="https://linkedin.com/in/sinamirzaei" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content="https://quantintellect.github.io/" />
+    <meta property="og:title" content="Sina Mirzaei | Founder &amp; CTO of ZharfAI" />
+    <meta property="og:description" content="Founder and CTO of ZharfAI. Full-stack engineer and quantitative developer." />
+    <meta property="og:image" content="https://quantintellect.github.io/photo.png" />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Vazirmatn:wght@400..800&display=swap" rel="stylesheet" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": "https://quantintellect.github.io/#person",
+        "name": "Sina Mirzaei Nokhostin",
+        "alternateName": ["Sina Mirzaei", "سینا میرزایی نخستین"],
+        "jobTitle": "Founder & CTO",
+        "worksFor": { "@type": "Organization", "name": "ZharfAI", "url": "https://zharf.ai" },
+        "url": "https://quantintellect.github.io/",
+        "image": "https://quantintellect.github.io/photo.png",
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "University of Tehran" },
+          { "@type": "CollegeOrUniversity", "name": "Shahid Beheshti University" }
+        ],
+        "knowsAbout": ["High-frequency trading", "Market making", "Rust", "Python", "TypeScript", "Solidity", "Machine learning"],
+        "sameAs": [
+          "https://github.com/QuantIntellect",
+          "https://linkedin.com/in/sinamirzaei",
+          "https://music.apple.com/profile/sinamirzaei"
+        ]
+      }
+    </script>
   </head>
   <body>
+    <script>
+      // Set language and direction before the first paint, so Persian pages never flash left-to-right.
+      if (/^\/fa(\/|$)/.test(location.pathname)) {
+        document.documentElement.lang = 'fa';
+        document.documentElement.dir = 'rtl';
+      }
+      // Light or dark, before the first paint: the visitor's choice, else the system's.
+      try {
+        var saved = localStorage.getItem('theme');
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
     <div id="root"></div>
+    <noscript>
+      <p style="color:#636360;font-family:system-ui;max-width:600px;margin:30vh auto;font-size:20px;line-height:1.5;padding:0 20px">
+        Sina Mirzaei Nokhostin — founder and CTO of ZharfAI, full-stack engineer and quantitative developer.
+        <a style="color:#111" href="https://zharf.ai/en">ZharfAI</a> ·
+        <a style="color:#111" href="https://github.com/QuantIntellect">GitHub</a> ·
+        <a style="color:#111" href="https://linkedin.com/in/sinamirzaei">LinkedIn</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
